@@ -10,7 +10,7 @@ Groups MLB hitters into swing types using Statcast bat tracking, then asks two q
 1. **Swings form one continuous cloud, not separate species.** A Gaussian mixture fits best with a single component. The four types are a useful map of that cloud, chosen because four gave the most year-to-year agreement (Cohen's kappa 0.66).
 2. **Swing measures barely move from year to year.** Year-to-year r: swing length 0.93, bat speed 0.92, swing path tilt 0.92, attack angle 0.85, contact depth 0.85, attack direction 0.79. That is on par with whiff % (0.85) and K % (0.78), and far steadier than xwOBA (0.62) or wOBA (0.41) for the same hitters (150+ PA both seasons).
 3. **Most hitters keep their type.** 75% have the same type the next season (25% by chance). Hitters who fit their type clearly keep it 91% of the time; hitters near a boundary keep it 55% of the time.
-4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.030 (xwOBA).
+4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.029 (xwOBA).
 5. **When swings change, results move with them.** Year over year, each +1 mph of bat speed goes with +1.1 points of barrel % and +9 points of xwOBA. Each +1 ft of swing length goes with +7 points of whiff %. These are correlations, not causes.
 
 | Type | What stands out | 2026 examples |
