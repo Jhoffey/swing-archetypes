@@ -697,39 +697,338 @@
    "slope": 0.8946
   }
  ],
- "examples": {
-  "Big steep uppercut, deep contact": [
-   "Pete Alonso",
-   "Sal Stewart",
-   "Ben Rice",
-   "Jackson Merrill",
-   "Jo Adell",
-   "Daylen Lile"
-  ],
-  "Flat swing": [
-   "Fernando Tatis Jr.",
-   "Trea Turner",
-   "Yandy D\u00edaz",
-   "Manny Machado",
-   "Corbin Carroll",
-   "Jordan Walker"
-  ],
-  "Uppercut, out in front": [
-   "Pete Crow-Armstrong",
-   "Michael Busch",
-   "Zach Neto",
-   "Miguel Vargas",
-   "Kyle Schwarber",
-   "Ozzie Albies"
-  ],
-  "Compact level, deep contact": [
-   "Bo Bichette",
-   "Nico Hoerner",
-   "Geraldo Perdomo",
-   "Brice Turang",
-   "Jonathan Aranda",
-   "Freddie Freeman"
-  ]
+ "typical_min_pa": 300,
+ "typical": {
+  "2024": {
+   "Big steep uppercut, deep contact": [
+    {
+     "id": 669224,
+     "name": "Austin Wells",
+     "dist": 0.706
+    },
+    {
+     "id": 592663,
+     "name": "J.T. Realmuto",
+     "dist": 0.718
+    },
+    {
+     "id": 596019,
+     "name": "Francisco Lindor",
+     "dist": 0.737
+    },
+    {
+     "id": 608701,
+     "name": "Rob Refsnyder",
+     "dist": 0.774
+    },
+    {
+     "id": 592885,
+     "name": "Christian Yelich",
+     "dist": 0.822
+    }
+   ],
+   "Flat swing": [
+    {
+     "id": 571771,
+     "name": "Enrique Hern\u00e1ndez",
+     "dist": 0.465
+    },
+    {
+     "id": 680777,
+     "name": "Ryan Jeffers",
+     "dist": 0.7
+    },
+    {
+     "id": 622534,
+     "name": "Manuel Margot",
+     "dist": 0.821
+    },
+    {
+     "id": 669004,
+     "name": "MJ Melendez",
+     "dist": 0.943
+    },
+    {
+     "id": 663697,
+     "name": "Jonathan India",
+     "dist": 0.997
+    }
+   ],
+   "Uppercut, out in front": [
+    {
+     "id": 686681,
+     "name": "Michael Massey",
+     "dist": 0.831
+    },
+    {
+     "id": 666310,
+     "name": "Bo Naylor",
+     "dist": 0.851
+    },
+    {
+     "id": 687263,
+     "name": "Zach Neto",
+     "dist": 0.901
+    },
+    {
+     "id": 666023,
+     "name": "Freddy Fermin",
+     "dist": 0.962
+    },
+    {
+     "id": 657136,
+     "name": "Connor Wong",
+     "dist": 1.044
+    }
+   ],
+   "Compact level, deep contact": [
+    {
+     "id": 630105,
+     "name": "Jake Cronenworth",
+     "dist": 0.654
+    },
+    {
+     "id": 643565,
+     "name": "Mike Tauchman",
+     "dist": 0.754
+    },
+    {
+     "id": 665926,
+     "name": "Andr\u00e9s Gim\u00e9nez",
+     "dist": 0.804
+    },
+    {
+     "id": 650859,
+     "name": "Luis Rengifo",
+     "dist": 0.828
+    },
+    {
+     "id": 681082,
+     "name": "Bryson Stott",
+     "dist": 0.855
+    }
+   ]
+  },
+  "2025": {
+   "Big steep uppercut, deep contact": [
+    {
+     "id": 592663,
+     "name": "J.T. Realmuto",
+     "dist": 0.474
+    },
+    {
+     "id": 678662,
+     "name": "Ezequiel Tovar",
+     "dist": 0.683
+    },
+    {
+     "id": 596019,
+     "name": "Francisco Lindor",
+     "dist": 0.918
+    },
+    {
+     "id": 669911,
+     "name": "Michael Toglia",
+     "dist": 0.993
+    },
+    {
+     "id": 701538,
+     "name": "Jackson Merrill",
+     "dist": 1.088
+    }
+   ],
+   "Flat swing": [
+    {
+     "id": 666969,
+     "name": "Adolis Garc\u00eda",
+     "dist": 0.732
+    },
+    {
+     "id": 663697,
+     "name": "Jonathan India",
+     "dist": 0.734
+    },
+    {
+     "id": 607208,
+     "name": "Trea Turner",
+     "dist": 0.84
+    },
+    {
+     "id": 686611,
+     "name": "Dylan Crews",
+     "dist": 0.86
+    },
+    {
+     "id": 680777,
+     "name": "Ryan Jeffers",
+     "dist": 0.87
+    }
+   ],
+   "Uppercut, out in front": [
+    {
+     "id": 593428,
+     "name": "Xander Bogaerts",
+     "dist": 0.939
+    },
+    {
+     "id": 595777,
+     "name": "Jurickson Profar",
+     "dist": 0.995
+    },
+    {
+     "id": 669477,
+     "name": "Casey Schmitt",
+     "dist": 1.015
+    },
+    {
+     "id": 678882,
+     "name": "Ceddanne Rafaela",
+     "dist": 1.109
+    },
+    {
+     "id": 691718,
+     "name": "Pete Crow-Armstrong",
+     "dist": 1.121
+    }
+   ],
+   "Compact level, deep contact": [
+    {
+     "id": 665926,
+     "name": "Andr\u00e9s Gim\u00e9nez",
+     "dist": 0.73
+    },
+    {
+     "id": 681082,
+     "name": "Bryson Stott",
+     "dist": 0.821
+    },
+    {
+     "id": 643565,
+     "name": "Mike Tauchman",
+     "dist": 0.875
+    },
+    {
+     "id": 676694,
+     "name": "Jake Meyers",
+     "dist": 0.924
+    },
+    {
+     "id": 650859,
+     "name": "Luis Rengifo",
+     "dist": 1.073
+    }
+   ]
+  },
+  "2026": {
+   "Big steep uppercut, deep contact": [
+    {
+     "id": 592663,
+     "name": "J.T. Realmuto",
+     "dist": 0.65
+    },
+    {
+     "id": 678662,
+     "name": "Ezequiel Tovar",
+     "dist": 0.852
+    },
+    {
+     "id": 691781,
+     "name": "Brady House",
+     "dist": 0.983
+    },
+    {
+     "id": 606192,
+     "name": "Teoscar Hern\u00e1ndez",
+     "dist": 0.998
+    },
+    {
+     "id": 521692,
+     "name": "Salvador Perez",
+     "dist": 1.073
+    }
+   ],
+   "Flat swing": [
+    {
+     "id": 680777,
+     "name": "Ryan Jeffers",
+     "dist": 0.704
+    },
+    {
+     "id": 592626,
+     "name": "Joc Pederson",
+     "dist": 0.717
+    },
+    {
+     "id": 661388,
+     "name": "William Contreras",
+     "dist": 0.835
+    },
+    {
+     "id": 672724,
+     "name": "Oswald Peraza",
+     "dist": 0.839
+    },
+    {
+     "id": 686611,
+     "name": "Dylan Crews",
+     "dist": 0.851
+    }
+   ],
+   "Uppercut, out in front": [
+    {
+     "id": 593428,
+     "name": "Xander Bogaerts",
+     "dist": 0.651
+    },
+    {
+     "id": 624424,
+     "name": "Michael Conforto",
+     "dist": 0.914
+    },
+    {
+     "id": 573262,
+     "name": "Mike Yastrzemski",
+     "dist": 0.937
+    },
+    {
+     "id": 665161,
+     "name": "Jeremy Pe\u00f1a",
+     "dist": 1.129
+    },
+    {
+     "id": 682657,
+     "name": "Angel Mart\u00ednez",
+     "dist": 1.14
+    }
+   ],
+   "Compact level, deep contact": [
+    {
+     "id": 665926,
+     "name": "Andr\u00e9s Gim\u00e9nez",
+     "dist": 0.73
+    },
+    {
+     "id": 702616,
+     "name": "Jackson Holliday",
+     "dist": 0.9
+    },
+    {
+     "id": 701675,
+     "name": "Nathan Church",
+     "dist": 0.919
+    },
+    {
+     "id": 687462,
+     "name": "Spencer Horwitz",
+     "dist": 0.931
+    },
+    {
+     "id": 666152,
+     "name": "David Hamilton",
+     "dist": 0.961
+    }
+   ]
+  }
  },
  "outcome_carryover": [
   {

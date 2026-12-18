@@ -53,7 +53,7 @@ def _json_for_script(obj) -> str:
 
 
 def build_site(results: dict, hitters: pd.DataFrame, out_path: Path,
-               repo_url: str = REPO_URL) -> Path:
+               repo_url: str = REPO_URL, videos: dict | None = None) -> Path:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     css = (Path(__file__).resolve().parents[2] / "site" / "site.css").read_text()
@@ -61,6 +61,7 @@ def build_site(results: dict, hitters: pd.DataFrame, out_path: Path,
             .replace("/*SITE_CSS*/", css)
             .replace("__RESULTS__", _json_for_script(results))
             .replace("__HITTERS__", _json_for_script(_hitter_records(hitters)))
+            .replace("__VIDEOS__", _json_for_script(videos or {}))
             .replace("__REPO__", repo_url)
             .replace("__BUILT__", date.today().strftime("%B %Y")))
     out_path.write_text(html, encoding="utf-8")
@@ -106,6 +107,11 @@ TEMPLATE = r"""<!doctype html>
 .type h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
 .type p { margin: 0; font-size: .9rem; }
 .type .ex { font-size: .85rem; color: var(--muted); }
+.typical { margin: 0; padding-left: 20px; font-size: .88rem; display: grid; gap: 3px; }
+.typical li { padding-left: 2px; }
+.typical .d { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.vid { font-family: var(--mono); font-size: .75rem; white-space: nowrap; margin-left: 6px; }
+.typ-h { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--tc); flex: none; }
 .tchip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .zrows { display: grid; gap: 4px; }
@@ -226,7 +232,7 @@ TEMPLATE = r"""<!doctype html>
 <h3>Choosing the number of types</h3>
 <div class="tbl"><table id="k-table"></table></div>
 <p class="cap">Year-to-year kappa measures how often hitters keep their type beyond what chance alone would give (0 = chance, 1 = always). Bootstrap agreement compares fits on resampled data with the full-data fit. The Gaussian-mixture column is the change in BIC against a single cluster; positive means a single cloud fits better.</p>
-<p class="cap">Data: <a href="https://baseballsavant.mlb.com/leaderboard/bat-tracking">Baseball Savant</a> bat-tracking, swing-path, batting-stance, swing-timing and custom leaderboards (MLB Advanced Media). Code and full results: <a href="__REPO__">__REPO__</a>.</p>
+<p class="cap">Video clips open on Baseball Savant and belong to MLB. Data: <a href="https://baseballsavant.mlb.com/leaderboard/bat-tracking">Baseball Savant</a> bat-tracking, swing-path, batting-stance, swing-timing and custom leaderboards (MLB Advanced Media). Code and full results: <a href="__REPO__">__REPO__</a>.</p>
 </main>
   <footer>Jason Hoffmann · built with Python (pandas, scikit-learn) · data from Baseball Savant</footer>
 </div>
@@ -234,6 +240,7 @@ TEMPLATE = r"""<!doctype html>
 <script>
 const R = __RESULTS__;
 const H = __HITTERS__;
+const V = __VIDEOS__;
 const F = Object.keys(R.features);
 const OUT = {woba: "wOBA", xwoba: "xwOBA", barrel_rate: "Barrel %", k_rate: "K %", whiff_rate: "Whiff %", launch_angle: "Avg launch angle", pull_rate: "Pull %", gb_rate: "Ground-ball %", bb_rate: "BB %", hard_hit_rate: "Hard-hit %"};
 const TC = i => `var(--t${i})`;
@@ -271,8 +278,13 @@ const summary = [
 ];
 $("summary-list").innerHTML = summary.map(s => `<li><p>${s}</p></li>`).join("");
 
+// typical-swing video links (Baseball Savant clips)
+const vidLink = id => { const v = V[id]; if (!v) return "";
+  const tip = `${esc(v.date)} · ${esc(v.pitch)}${v.result ? " · " + esc(v.result) : ""}<br>${Number(v.swing.bat_speed)} mph · ${Number(v.swing.swing_length)} ft · ${Number(v.swing.attack_angle)}° attack angle`;
+  return `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">▶ swing</a>`; };
+
 // type cards
-$("types-intro").textContent = `Each type is named from where its average sits on the six measures. Examples are ${last} regulars who fit their type well.`;
+$("types-intro").textContent = `Each type is named from where its average sits on the six measures. Under each type are the ${last} regulars whose swings sit closest to its center. Click a name to open them in the lookup, or ▶ swing to watch one of their typical swings on Baseball Savant: the ball in play whose bat speed, length, attack angle, attack direction and tilt came closest to that hitter's own season averages.`;
 const prof = Object.fromEntries(R.profiles.map(p => [p.swing_type, p]));
 $("type-cards").innerHTML = R.types.map(t => {
   const p = prof[t.id];
@@ -282,8 +294,8 @@ $("type-cards").innerHTML = R.types.map(t => {
     return `<div class="zrow"><span class="lab">${R.features[f].label}</span><div class="ztrack"><div class="zbar" style="${style}" data-tip="${esc(R.features[f].label)}: ${unitFmt(f, t.center[f])}<br>${z >= 0 ? "+" : ""}${z.toFixed(2)} SD vs league"></div></div><span class="v">${z >= 0 ? "+" : ""}${z.toFixed(2)}</span></div>`;
   }).join("");
   const stats = ["xwoba", "barrel_rate", "k_rate", "whiff_rate", "pull_rate"].map(k => `<div class="stat"><span class="k">${OUT[k]}</span><span class="v">${fmt(k, p[k])}</span></div>`).join("");
-  const ex = (R.examples[t.name] || []).slice(0, 5).map(esc).join(", ");
-  return `<div class="type" style="--tc:${TC(t.id)}"><h3><span class="chip"></span>${esc(t.name)}</h3><p>${esc(t.blurb)}. ${p.player_seasons} hitter-seasons, ${p.hitters} hitters.</p><div class="zrows">${rows}</div><div class="stats">${stats}</div><p class="ex">${last} examples: ${ex}</p></div>`;
+  const typ = ((R.typical[last] || {})[t.name] || []).map(e => `<li><a href="#lookup" data-pick="${e.id}">${esc(e.name)}</a> <span class="d" data-tip="Distance from the type's center, in SD units across the six measures. Smaller = more typical.">${e.dist.toFixed(2)}</span>${vidLink(e.id)}</li>`).join("");
+  return `<div class="type" style="--tc:${TC(t.id)}"><h3><span class="chip"></span>${esc(t.name)}</h3><p>${esc(t.blurb)}. ${p.player_seasons} hitter-seasons, ${p.hitters} hitters.</p><div class="zrows">${rows}</div><div class="stats">${stats}</div><div class="typ-h">Most typical ${last} hitters (${R.typical_min_pa}+ PA)</div><ol class="typical">${typ}</ol></div>`;
 }).join("");
 
 // profile table
@@ -334,13 +346,14 @@ function showHitter() {
   const hist = rows.map(r => `<span><span class="chip" style="--tc:${TC(r.t)}"></span>${r.s}: ${esc(R.types[r.t].name)}</span>`).join("");
   const bats = h.b === "S" ? "switch hitter" : "bats " + h.b;
   $("hcard").innerHTML = `<div class="head"><h3>${esc(nameOf[id])} <span class="muted" style="font-size:.9rem">${h.s} · ${bats} · ${h.sw} competitive swings${h.pa ? " · " + h.pa + " PA" : ""}</span></h3></div>
-    <p><span class="tchip" style="--tc:${TC(h.t)}"><span class="chip"></span>${esc(t.name)}</span>: ${fitWord(h.fit)}.</p>
+    <p><span class="tchip" style="--tc:${TC(h.t)}"><span class="chip"></span>${esc(t.name)}</span>: ${fitWord(h.fit)}.${V[id] && V[id].season === h.s ? " " + vidLink(id) : ""}</p>
     <div class="muted" style="font-size:.8rem">Measure and percentile among hitters with 100+ competitive swings that season</div>
     <div>${prow}</div>
     <div class="stats">${stats}</div>
     <p style="font-size:.9rem"><b>Most similar swings in ${h.s}:</b> ${h.c.map(c => `<a href="#lookup" data-id="${c}">${esc(label(c))}</a>`).join(", ")}</p>
     <div class="hist">${hist}</div>`;
 }
+$("type-cards").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (a) { e.preventDefault(); shownId = null; $("q").value = label(+a.dataset.pick); showHitter(); $("lookup").scrollIntoView({behavior: "smooth"}); } });
 $("q").addEventListener("input", showHitter);
 $("season").addEventListener("change", showHitter);
 $("hcard").addEventListener("click", e => { const a = e.target.closest("[data-id]"); if (a) { e.preventDefault(); $("q").value = label(+a.dataset.id); showHitter(); } });

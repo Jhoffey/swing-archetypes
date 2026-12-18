@@ -39,6 +39,9 @@ def hitter_table(df: pd.DataFrame, model, n_comps: int = 3) -> pd.DataFrame:
     out = df.copy()
     out["swing_type"] = model.predict(out)
     out["margin"] = model.margin(out)
+    # Distance (SD units) to the hitter's own type center: small = most typical.
+    dist = model.distances(out)
+    out["center_dist"] = dist[np.arange(len(out)), out["swing_type"].to_numpy()]
     out["type_name"] = [model.names[t] for t in out["swing_type"]]
     for f in FEATURES:
         out[f + "_pct"] = out.groupby("season")[f].rank(pct=True).mul(100).round()
@@ -56,11 +59,21 @@ def hitter_table(df: pd.DataFrame, model, n_comps: int = 3) -> pd.DataFrame:
     return out
 
 
-def _examples(g: pd.DataFrame, season: int, clear_cut: float, n: int = 6) -> list[str]:
-    """Regulars who fit the type well: hitters whose fit clarity is above the
-    median of all hitter-seasons, sorted by plate appearances."""
-    g = g[(g["season"] == season) & (g["margin"] >= clear_cut)]
-    return g.sort_values("pa", ascending=False)["name"].head(n).tolist()
+TYPICAL_MIN_PA = 300
+
+
+def most_typical(hitters: pd.DataFrame, names: list[str], min_pa: int = TYPICAL_MIN_PA,
+                 n: int = 5) -> dict:
+    """For each season and type, the regulars closest to the type's center."""
+    out = {}
+    for season, gs in hitters.groupby("season"):
+        regs = gs[gs["pa"] >= min_pa]
+        out[int(season)] = {
+            names[int(t)]: [
+                {"id": int(r.player_id), "name": r.name, "dist": round(float(r.center_dist), 3)}
+                for r in g.nsmallest(n, "center_dist").itertuples()]
+            for t, g in regs.groupby("swing_type")}
+    return out
 
 
 def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20) -> dict:
@@ -98,8 +111,8 @@ def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20)
         "carryover": carry.to_dict(orient="records"),
         "prediction": pred.to_dict(orient="records"),
         "changes": changes.to_dict(orient="records"),
-        "examples": {model.names[t]: _examples(g, SEASONS[-1], hitters["margin"].median())
-                     for t, g in hitters.groupby("swing_type")},
+        "typical_min_pa": TYPICAL_MIN_PA,
+        "typical": most_typical(hitters, model.names),
         # Result stats' own year-to-year r, for comparison with swing measures.
         "outcome_carryover": metric_carryover(
             hitters[hitters["pa"] >= 150], ["woba", "xwoba", "barrel_rate", "k_rate", "whiff_rate"]
@@ -109,7 +122,7 @@ def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20)
     (results_dir / "results.json").write_text(json.dumps(results, indent=1))
 
     keep = (["player_id", "name", "season", "bats", "swings", "pa", "swing_type", "type_name",
-             "margin"] + list(FEATURES) + [f + "_pct" for f in FEATURES]
+             "margin", "center_dist"] + list(FEATURES) + [f + "_pct" for f in FEATURES]
             + list(OUTCOMES) + list(DESCRIPTORS) + ["comps"])
     hitters[keep].to_csv(results_dir / "hitter_swing_types.csv", index=False)
     return {"results": results, "hitters": hitters[keep], "model": model}

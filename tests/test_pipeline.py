@@ -136,3 +136,31 @@ def test_kept_by_fit_uses_season_n_margin():
     tr = type_transitions(df, ["A", "B"])
     assert tr["kept_by_fit_quartile"]["least clear"] == 0.0
     assert tr["kept_by_fit_quartile"]["most clear"] == 1.0
+
+def test_typical_swing_picks_closest_ball_in_play():
+    from swing_archetypes.video import typical_swing
+    p = pd.DataFrame({
+        "description": ["hit_into_play", "hit_into_play", "foul", "foul_bunt", "hit_into_play"],
+        "events": ["field_out", "single", None, None, "sac_bunt"],
+        "type": ["X", "X", "S", "S", "X"],
+        "bat_speed": [72.0, 75.0, 71.9, 72.0, 72.0],
+        "swing_length": [7.2, 7.8, 7.2, 7.2, 7.2],
+        "attack_angle": [10.0, 15.0, 10.0, 10.0, 10.0],
+        "attack_direction": [-2.0, 3.0, -2.0, -2.0, -2.0],
+        "swing_path_tilt": [32.0, 38.0, 32.0, 32.0, 32.0],
+    })
+    avg = {"bat_speed": 72.0, "swing_length": 7.2, "attack_angle": 10.0,
+           "attack_direction": -2.0, "swing_tilt": 32.0}
+    pick = typical_swing(p, avg)
+    # Row 4 matches exactly but is a bunt in play; the foul is close but not in play.
+    assert pick is not None and pick.name == 0
+
+
+def test_most_typical_respects_pa_and_order():
+    from swing_archetypes.report import most_typical
+    h = pd.DataFrame({"season": 2026, "player_id": [1, 2, 3, 4], "name": list("abcd"),
+                      "pa": [400, 500, 100, 350], "swing_type": [0, 0, 0, 1],
+                      "center_dist": [0.9, 0.4, 0.1, 0.5]})
+    res = most_typical(h, ["A", "B"])
+    assert [e["name"] for e in res[2026]["A"]] == ["b", "a"]  # c has too few PA
+    assert res[2026]["B"][0]["id"] == 4
