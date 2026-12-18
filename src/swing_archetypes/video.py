@@ -63,7 +63,10 @@ def typical_swing(pitches: pd.DataFrame, season_avg: dict) -> pd.Series | None:
     """
     cols = list(PITCH_COLS.values())
     p = pitches.dropna(subset=cols)
-    p = p[~p["description"].astype(str).str.contains("bunt")]
+    bunt = (p["description"].astype(str).str.contains("bunt", case=False)
+            | p.get("events", pd.Series("", index=p.index)).astype(str).str.contains("bunt", case=False)
+            | p.get("des", pd.Series("", index=p.index)).astype(str).str.contains("bunt", case=False))
+    p = p[~bunt]
     if p.empty:
         return None
     p = p[p["bat_speed"] >= p["bat_speed"].quantile(0.10)]
@@ -94,9 +97,10 @@ def build_videos(results: dict, hitters: pd.DataFrame, cache_dir: Path) -> dict:
 
     Returns {player_id: {...clip info...}} for the hitters a clip was found for.
     """
-    season = max(int(s) for s in results["typical"])
+    typical = {int(k): v for k, v in results["typical"].items()}
+    season = max(typical)
     out = {}
-    for type_name, rows in results["typical"][str(season)].items():
+    for type_name, rows in typical[season].items():
         for entry in rows:
             pid = entry["id"]
             row = hitters[(hitters["player_id"] == pid) & (hitters["season"] == season)]
@@ -114,7 +118,7 @@ def build_videos(results: dict, hitters: pd.DataFrame, cache_dir: Path) -> dict:
             out[str(pid)] = {
                 "season": season, "type": type_name, "url": VIDEO_URL.format(play_id),
                 "date": str(pick["game_date"]), "pitch": str(pick.get("pitch_name", "")),
-                "result": str(pick.get("events", "")).replace("_", " "),
+                "result": "" if pd.isna(pick.get("events")) else str(pick["events"]).replace("_", " "),
                 "swing": {k: round(float(pick[c]), 1) for k, c in PITCH_COLS.items()},
             }
     return out

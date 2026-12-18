@@ -141,17 +141,19 @@ def test_typical_swing_picks_closest_ball_in_play():
     from swing_archetypes.video import typical_swing
     p = pd.DataFrame({
         "description": ["hit_into_play", "hit_into_play", "foul", "foul_bunt", "hit_into_play"],
+        "events": ["field_out", "single", None, None, "sac_bunt"],
         "type": ["X", "X", "S", "S", "X"],
-        "bat_speed": [72.0, 75.0, 71.9, 72.0, 40.0],
-        "swing_length": [7.2, 7.8, 7.2, 7.2, 5.0],
-        "attack_angle": [10.0, 15.0, 10.0, 10.0, 0.0],
-        "attack_direction": [-2.0, 3.0, -2.0, -2.0, 0.0],
-        "swing_path_tilt": [32.0, 38.0, 32.0, 32.0, 20.0],
+        "bat_speed": [72.0, 75.0, 71.9, 72.0, 72.0],
+        "swing_length": [7.2, 7.8, 7.2, 7.2, 7.2],
+        "attack_angle": [10.0, 15.0, 10.0, 10.0, 10.0],
+        "attack_direction": [-2.0, 3.0, -2.0, -2.0, -2.0],
+        "swing_path_tilt": [32.0, 38.0, 32.0, 32.0, 32.0],
     })
     avg = {"bat_speed": 72.0, "swing_length": 7.2, "attack_angle": 10.0,
            "attack_direction": -2.0, "swing_tilt": 32.0}
     pick = typical_swing(p, avg)
-    assert pick is not None and pick.name == 0  # the foul is closer but not in play
+    # Row 4 matches exactly but is a bunt in play; the foul is close but not in play.
+    assert pick is not None and pick.name == 0
 
 
 def test_most_typical_respects_pa_and_order():

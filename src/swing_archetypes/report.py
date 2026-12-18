@@ -59,7 +59,10 @@ def hitter_table(df: pd.DataFrame, model, n_comps: int = 3) -> pd.DataFrame:
     return out
 
 
-def most_typical(hitters: pd.DataFrame, names: list[str], min_pa: int = 300,
+TYPICAL_MIN_PA = 300
+
+
+def most_typical(hitters: pd.DataFrame, names: list[str], min_pa: int = TYPICAL_MIN_PA,
                  n: int = 5) -> dict:
     """For each season and type, the regulars closest to the type's center."""
     out = {}
@@ -108,7 +111,7 @@ def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20)
         "carryover": carry.to_dict(orient="records"),
         "prediction": pred.to_dict(orient="records"),
         "changes": changes.to_dict(orient="records"),
-        "typical_min_pa": 300,
+        "typical_min_pa": TYPICAL_MIN_PA,
         "typical": most_typical(hitters, model.names),
         # Result stats' own year-to-year r, for comparison with swing measures.
         "outcome_carryover": metric_carryover(

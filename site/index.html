@@ -318,7 +318,7 @@ $("summary-list").innerHTML = summary.map(s => `<li><p>${s}</p></li>`).join("");
 
 // typical-swing video links (Baseball Savant clips)
 const vidLink = id => { const v = V[id]; if (!v) return "";
-  const tip = `${esc(v.date)} · ${esc(v.pitch)}${v.result && v.result !== "nan" ? " · " + esc(v.result) : ""}<br>${v.swing.bat_speed} mph · ${v.swing.swing_length} ft · ${v.swing.attack_angle}° attack angle`;
+  const tip = `${esc(v.date)} · ${esc(v.pitch)}${v.result ? " · " + esc(v.result) : ""}<br>${Number(v.swing.bat_speed)} mph · ${Number(v.swing.swing_length)} ft · ${Number(v.swing.attack_angle)}° attack angle`;
   return `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener" data-tip="${esc(tip)}">▶ swing</a>`; };
 
 // type cards
@@ -391,7 +391,7 @@ function showHitter() {
     <p style="font-size:.9rem"><b>Most similar swings in ${h.s}:</b> ${h.c.map(c => `<a href="#lookup" data-id="${c}">${esc(label(c))}</a>`).join(", ")}</p>
     <div class="hist">${hist}</div>`;
 }
-$("type-cards").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (a) { e.preventDefault(); $("q").value = label(+a.dataset.pick); showHitter(); $("lookup").scrollIntoView({behavior: "smooth"}); } });
+$("type-cards").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (a) { e.preventDefault(); shownId = null; $("q").value = label(+a.dataset.pick); showHitter(); $("lookup").scrollIntoView({behavior: "smooth"}); } });
 $("q").addEventListener("input", showHitter);
 $("season").addEventListener("change", showHitter);
 $("hcard").addEventListener("click", e => { const a = e.target.closest("[data-id]"); if (a) { e.preventDefault(); $("q").value = label(+a.dataset.id); showHitter(); } });
