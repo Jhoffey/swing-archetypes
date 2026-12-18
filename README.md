@@ -8,9 +8,9 @@ Groups MLB hitters into swing types using Statcast bat tracking, then asks two q
 ## Findings (2024–2026, 1,534 hitter-seasons, 721 hitters)
 
 1. **Swings form one continuous cloud, not separate species.** A Gaussian mixture fits best with a single component. The four types are a useful map of that cloud, chosen because four gave the most year-to-year agreement (Cohen's kappa 0.66).
-2. **Swing measures are some of the most stable numbers in Statcast.** Year-to-year r: swing length 0.93, bat speed 0.92, swing path tilt 0.92, attack angle 0.85, contact depth 0.85, attack direction 0.79.
+2. **Swing measures barely move from year to year.** Year-to-year r: swing length 0.93, bat speed 0.92, swing path tilt 0.92, attack angle 0.85, contact depth 0.85, attack direction 0.79. That is on par with whiff % (0.85) and K % (0.78), and far steadier than xwOBA (0.62) or wOBA (0.41) for the same hitters (150+ PA both seasons).
 3. **Most hitters keep their type.** 75% have the same type the next season (25% by chance). Hitters who fit their type clearly keep it 91% of the time; hitters near a boundary keep it 55% of the time.
-4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.029 (xwOBA).
+4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.030 (xwOBA).
 5. **When swings change, results move with them.** Year over year, each +1 mph of bat speed goes with +1.1 points of barrel % and +9 points of xwOBA. Each +1 ft of swing length goes with +7 points of whiff %. These are correlations, not causes.
 
 | Type | What stands out | 2026 examples |
@@ -18,7 +18,7 @@ Groups MLB hitters into swing types using Statcast bat tracking, then asks two q
 | Big steep uppercut, deep contact | Long, fast, steep swing, ball met deep | Pete Alonso, Ben Rice, Jackson Merrill |
 | Flat swing | Fast bat on a flat plane and low attack angle | Fernando Tatis Jr., Trea Turner, Manny Machado |
 | Uppercut, out in front | High attack angle, pull-side direction, contact far out front | Pete Crow-Armstrong, Kyle Schwarber, Michael Busch |
-| Compact level, deep contact | Short, slower, level swing, ball met deep and to the opposite field | Luis Arraez, Bo Bichette, Nico Hoerner |
+| Compact level, deep contact | Short, slower, level swing; ball met deep, bat path toward the opposite field | Bo Bichette, Nico Hoerner, Freddie Freeman |
 
 ## Data
 
@@ -28,8 +28,8 @@ All from [Baseball Savant](https://baseballsavant.mlb.com) leaderboards (MLB Adv
 |---|---|
 | Bat tracking | bat speed, swing length |
 | Swing path / attack angle | attack angle, attack direction, swing path tilt, contact point depth |
-| Custom leaderboard | PA, wOBA, xwOBA, barrel %, K %, whiff %, launch angle, pull % |
-| Batting stance | foot separation, stance angle, depth in the box (descriptive only) |
+| Custom leaderboard | PA, wOBA, xwOBA, barrel %, K %, BB %, whiff %, hard-hit %, launch angle, pull %, ground-ball % |
+| Batting stance | foot separation, stance angle, depth in the box (descriptive only; left blank for switch hitters, who have one row per side) |
 | Swing timing | early / late %, under / over the ball % (descriptive only) |
 
 Raw CSVs are not committed; `scripts/run_all.py` downloads them into `data/raw/`.
@@ -43,6 +43,7 @@ Raw CSVs are not committed; `scripts/run_all.py` downloads them into `data/raw/`
 
 ## Limits
 
+* The case for four types is modest. Its year-to-year kappa (0.661) is only slightly above k = 2 (0.646) and k = 6 (0.638), and it is measured on the same data used to fit the types.
 * At four types, refits on resampled data agree with the full fit at ARI 0.60, so the borders between types move. Read the fit clarity alongside the label.
 * Bat speed and swing length are partly talent, so the biggest split is swing size. Clustering on shape alone is a natural follow-up.
 * Swing path tilt depends on pitch height; attack direction and contact depth depend on pitch location and timing.

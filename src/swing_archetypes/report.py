@@ -49,19 +49,18 @@ def hitter_table(df: pd.DataFrame, model, n_comps: int = 3) -> pd.DataFrame:
         dist = np.sqrt(((zz[:, None, :] - zz[None, :, :]) ** 2).sum(-1))
         np.fill_diagonal(dist, np.inf)
         nearest = np.argsort(dist, axis=1)[:, :n_comps]
-        names = out["name"].to_numpy()[idx]
+        ids = out["player_id"].to_numpy()[idx]
         for row, nn in zip(idx, nearest):
-            comps.append((row, [str(names[j]) for j in nn]))
+            comps.append((row, [int(ids[j]) for j in nn]))
     out["comps"] = pd.Series(dict(comps))
     return out
 
 
-def _examples(g: pd.DataFrame, season: int, n: int = 6) -> list[str]:
-    """Regulars who fit the type clearly: of the hitters in the top half of fit
-    clarity for this type and season, the ones with the most plate appearances."""
-    g = g[g["season"] == season]
-    clear = g[g["margin"] >= g["margin"].median()]
-    return clear.sort_values("pa", ascending=False)["name"].head(n).tolist()
+def _examples(g: pd.DataFrame, season: int, clear_cut: float, n: int = 6) -> list[str]:
+    """Regulars who fit the type well: hitters whose fit clarity is above the
+    median of all hitter-seasons, sorted by plate appearances."""
+    g = g[(g["season"] == season) & (g["margin"] >= clear_cut)]
+    return g.sort_values("pa", ascending=False)["name"].head(n).tolist()
 
 
 def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20) -> dict:
@@ -99,8 +98,12 @@ def run(raw_dir: Path, results_dir: Path, n_boot: int = 30, n_repeats: int = 20)
         "carryover": carry.to_dict(orient="records"),
         "prediction": pred.to_dict(orient="records"),
         "changes": changes.to_dict(orient="records"),
-        "examples": {model.names[t]: _examples(g, SEASONS[-1])
+        "examples": {model.names[t]: _examples(g, SEASONS[-1], hitters["margin"].median())
                      for t, g in hitters.groupby("swing_type")},
+        # Result stats' own year-to-year r, for comparison with swing measures.
+        "outcome_carryover": metric_carryover(
+            hitters[hitters["pa"] >= 150], ["woba", "xwoba", "barrel_rate", "k_rate", "whiff_rate"]
+        ).to_dict(orient="records"),
     }
     results = _clean(results)
     (results_dir / "results.json").write_text(json.dumps(results, indent=1))

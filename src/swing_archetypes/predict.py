@@ -83,6 +83,7 @@ def next_season_value(df: pd.DataFrame, k: int, targets=TARGETS, min_pa: int = 1
             gain = np.array(r2[s]) - base
             rows.append({
                 "target": target, "spec": s, "n": len(p),
+                "hitters": int(p["player_id"].nunique()),
                 "r2": float(np.mean(r2[s])), "rmse": float(np.mean(rmse[s])),
                 "r2_gain_vs_prior": float(gain.mean()),
                 "gain_positive_share": float((gain > 0).mean()) if s != "prior" else float("nan"),

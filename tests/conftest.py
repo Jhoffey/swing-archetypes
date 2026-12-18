@@ -20,7 +20,7 @@ def _write_season(raw: Path, season: int, n: int, rng: np.random.Generator) -> N
         "squared_up_per_swing": rng.uniform(.15, .3, n), "blast_per_swing": rng.uniform(.05, .2, n),
     }).to_csv(raw / f"bt_{season}.csv", index=False, encoding="utf-8-sig")
     pd.DataFrame({
-        "id": ids, "name": names, "side": np.where(ids == 1003, "L", "R"),
+        "id": ids, "name": names, "side": "R",  # Savant lists switch hitters as R
         "avg_bat_speed": 0, "swing_tilt": np.where(grp, 36, 28) + rng.normal(0, .5, n),
         "attack_angle": np.where(grp, 14, 6) + rng.normal(0, .5, n),
         "attack_direction": np.where(grp, -4, 2) + rng.normal(0, .5, n),
@@ -45,6 +45,10 @@ def _write_season(raw: Path, season: int, n: int, rng: np.random.Generator) -> N
     st.loc[st["id"] == 1003, "side"] = "L"
     extra = st[st["id"] == 1003].assign(side="R", avg_foot_sep=99.0)
     pd.concat([st, extra]).to_csv(raw / f"st_{season}.csv", index=False, encoding="utf-8-sig")
+    # Timing board reports shares on a 0-1 scale; only some hitters appear.
+    pd.DataFrame({"id": ids[:40], "name": names[:40], "year": season,
+                  "early_percent": 0.2, "late_percent": 0.15, "under_percent": 0.25,
+                  "over_percent": 0.1}).to_csv(raw / f"tm_{season}.csv", index=False, encoding="utf-8-sig")
 
 
 @pytest.fixture(scope="session")

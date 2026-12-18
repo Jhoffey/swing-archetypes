@@ -189,10 +189,10 @@ TEMPLATE = r"""<!doctype html>
 <main class="article">
 <p class="cap">Bars show how far each type's average sits from the league average, in standard deviations (SD). Blue is above average, red below. Attack direction is negative toward the pull side; contact point depth is larger when the ball is met farther out in front.</p>
 <div class="tbl"><table id="profile-table"></table></div>
-<p class="cap">Averages are weighted by plate appearances for results and by competitive swings for swing measures. Stance and timing come from Savant's batting-stance and swing-timing boards; timing is missing for about 30% of hitter-seasons.</p>
+<p class="cap">Averages are weighted by plate appearances for results and by competitive swings for swing measures. Stance and timing come from Savant's batting-stance and swing-timing boards. Timing is missing for about 30% of hitter-seasons, and stance is left blank for switch hitters, whose two sides can't be pooled.</p>
 
 <h2 id="lookup">Look up a hitter</h2>
-<p>Type a name to see a hitter's swing type, how clearly they fit it, where each measure ranks among qualified hitters that season, and the three hitters with the most similar swings.</p>
+<p>Type a name to see a hitter's swing type, how clearly they fit it, where each measure ranks among hitters with 100+ competitive swings that season, and the three hitters with the most similar swings. Accents are optional.</p>
 <div class="lookup">
   <div class="ctl">
     <label>Hitter<input id="q" list="names" placeholder="e.g. Aaron Judge" autocomplete="off"></label>
@@ -258,20 +258,21 @@ document.addEventListener("mousemove", e => {
 const tr = R.transitions;
 const carry = Object.fromEntries(R.carryover.map(c => [c.feature, c.r_all]));
 const rmin = Math.min(...Object.values(carry)), rmax = Math.max(...Object.values(carry));
+const oc = Object.fromEntries(R.outcome_carryover.map(c => [c.feature, c.r_all]));
 const pr = (t, s) => R.prediction.find(p => p.target === t && p.spec === s);
 $("lede").textContent = `I grouped ${R.n_hitters} MLB hitters (${R.n_player_seasons} hitter-seasons, ${R.seasons[0]}–${last}) into ${R.k} swing types using Statcast bat tracking: bat speed, swing length, attack angle, attack direction, swing path tilt and contact point. Then I tested whether hitters keep their type and whether the type says anything about next season.`;
 const bestSwing = R.prediction.filter(p => p.spec === "prior + swing").sort((a, b) => b.r2_gain_vs_prior - a.r2_gain_vs_prior)[0];
 const maxTypeGain = Math.max(...R.prediction.filter(p => p.spec === "prior + type").map(p => p.r2_gain_vs_prior));
 const summary = [
   `<strong>Swings are one continuous cloud, not separate species.</strong> A Gaussian mixture fits best with a single cluster, so the ${R.k} types are a useful map of that cloud rather than natural groups. I picked ${R.k} because it gave the most year-to-year agreement.`,
-  `<strong>Swing measures are among the most stable numbers in Statcast.</strong> Year to year, they correlate between r = ${rmin.toFixed(2)} and ${rmax.toFixed(2)}.`,
+  `<strong>Swing measures barely move from year to year.</strong> They correlate between r = ${rmin.toFixed(2)} and ${rmax.toFixed(2)} season to season, on par with whiff % (${oc.whiff_rate.toFixed(2)}) and steadier than wOBA (${oc.woba.toFixed(2)}).`,
   `<strong>Most hitters keep their type.</strong> ${pct(tr.kept_share)} have the same type the next season, against ${pct(tr.chance_share)} by chance. Hitters who fit their type clearly keep it ${pct(tr.kept_by_fit_quartile["most clear"])} of the time; hitters near a boundary only ${pct(tr.kept_by_fit_quartile["least clear"])}.`,
   `<strong>The label adds almost nothing to a projection, but the measurements do.</strong> On top of a hitter's own prior-season stat, the type adds at most ${maxTypeGain.toFixed(3)} R². The six raw swing measures add up to ${bestSwing.r2_gain_vs_prior.toFixed(3)} (${OUT[bestSwing.target]}). Types are for describing swings; the numbers are for projecting.`,
 ];
 $("summary-list").innerHTML = summary.map(s => `<li><p>${s}</p></li>`).join("");
 
 // type cards
-$("types-intro").textContent = `Each type is named from where its average sits on the six measures. Examples are the ${last} hitters who fit each type most clearly.`;
+$("types-intro").textContent = `Each type is named from where its average sits on the six measures. Examples are ${last} regulars who fit their type well.`;
 const prof = Object.fromEntries(R.profiles.map(p => [p.swing_type, p]));
 $("type-cards").innerHTML = R.types.map(t => {
   const p = prof[t.id];
@@ -282,7 +283,7 @@ $("type-cards").innerHTML = R.types.map(t => {
   }).join("");
   const stats = ["xwoba", "barrel_rate", "k_rate", "whiff_rate", "pull_rate"].map(k => `<div class="stat"><span class="k">${OUT[k]}</span><span class="v">${fmt(k, p[k])}</span></div>`).join("");
   const ex = (R.examples[t.name] || []).slice(0, 5).map(esc).join(", ");
-  return `<div class="type" style="--tc:${TC(t.id)}"><h3><span class="chip"></span>${esc(t.name)}</h3><p>${esc(t.blurb)}. ${p.player_seasons} hitter-seasons, ${p.hitters} hitters.</p><div class="zrows">${rows}</div><div class="stats">${stats}</div><p class="ex">Clearest ${last} examples: ${ex}</p></div>`;
+  return `<div class="type" style="--tc:${TC(t.id)}"><h3><span class="chip"></span>${esc(t.name)}</h3><p>${esc(t.blurb)}. ${p.player_seasons} hitter-seasons, ${p.hitters} hitters.</p><div class="zrows">${rows}</div><div class="stats">${stats}</div><p class="ex">${last} examples: ${ex}</p></div>`;
 }).join("");
 
 // profile table
@@ -292,42 +293,63 @@ const colLabel = c => R.features[c] ? withUnit(R.features[c]) : R.descriptors[c]
 $("profile-table").innerHTML = `<thead><tr><th>Measure</th>${R.types.map(t => `<th><span class="tchip" style="--tc:${TC(t.id)}"><span class="chip"></span>${esc(t.name)}</span></th>`).join("")}</tr></thead><tbody>` +
   profCols.map(c => `<tr><td>${colLabel(c)}</td>${R.types.map(t => `<td class="n">${fmt(c, prof[t.id][c])}</td>`).join("")}</tr>`).join("") + "</tbody>";
 
-// lookup
-const byName = {};
-H.forEach(h => (byName[h.n] = byName[h.n] || []).push(h));
-const names = Object.keys(byName).sort((a, b) => a.split(" ").slice(-1)[0].localeCompare(b.split(" ").slice(-1)[0]) || a.localeCompare(b));
-$("names").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+// lookup: keyed by player id; names normalized so accents are optional
+const norm = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const byId = {};
+H.forEach(h => (byId[h.id] = byId[h.id] || []).push(h));
+const nameOf = {};
+Object.values(byId).forEach(rows => { nameOf[rows[0].id] = rows[rows.length - 1].n; });
+const nameCount = {};
+Object.values(nameOf).forEach(n => nameCount[norm(n)] = (nameCount[norm(n)] || 0) + 1);
+const label = id => {
+  const n = nameOf[id];
+  if (nameCount[norm(n)] < 2) return n;
+  const rows = byId[id];
+  return `${n} (bats ${rows[rows.length - 1].b}, ${rows[0].s === rows[rows.length - 1].s ? rows[0].s : rows[0].s + "–" + rows[rows.length - 1].s})`;
+};
+const idByKey = {};
+Object.keys(byId).forEach(id => { idByKey[norm(label(id))] = +id; });
+const sortKey = id => { const p = nameOf[id].split(" "); return p[p.length - 1] + " " + nameOf[id]; };
+$("names").innerHTML = Object.keys(byId).sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map(id => `<option value="${esc(label(id))}">`).join("");
 const fitWord = f => f >= .75 ? "a very clear fit" : f >= .5 ? "a clear fit" : f >= .25 ? "a loose fit" : "near the boundary with another type";
+const ord = v => { const n = Math.max(1, Math.round(v)), t = n % 100; return n + ((t >= 11 && t <= 13) ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th")); };
+let shownId = null;
 function showHitter() {
-  const rows = byName[$("q").value];
-  if (!rows) { return; }
-  rows.sort((a, b) => a.s - b.s);
+  const id = idByKey[norm($("q").value)];
+  if (id == null) {
+    if (nameCount[norm($("q").value)] > 1) { $("hcard").innerHTML = `<p class="muted">More than one hitter has this name. Pick one from the list.</p>`; shownId = null; }
+    else if (norm($("q").value).length > 2) { $("hcard").innerHTML = `<p class="muted">No match yet. Pick a name from the list; hitters need 100 competitive swings in a season to appear.</p>`; shownId = null; }
+    return;
+  }
+  const rows = byId[id].slice().sort((a, b) => a.s - b.s);
   const sel = $("season");
-  const prev = +sel.value;
+  const prev = shownId === id ? +sel.value : NaN;
+  shownId = id;
   sel.innerHTML = rows.map(r => `<option value="${r.s}">${r.s}</option>`).join("");
   const h = rows.find(r => r.s === prev) || rows[rows.length - 1];
   sel.value = h.s;
   const t = R.types[h.t];
-  const prow = F.map(f => `<div class="prow"><span class="lab">${R.features[f].label}</span><div class="ptrack"><div class="pbar" style="width:${h.p[f]}%" data-tip="${esc(R.features[f].label)}: ${unitFmt(f, h.m[f])}<br>${h.p[f]}th percentile, ${h.s}"></div></div><span class="v">${unitFmt(f, h.m[f])} · ${h.p[f]}</span></div>`).join("");
+  const prow = F.map(f => `<div class="prow"><span class="lab">${R.features[f].label}</span><div class="ptrack"><div class="pbar" style="width:${h.p[f]}%" data-tip="${esc(R.features[f].label)}: ${unitFmt(f, h.m[f])}<br>${ord(h.p[f])} percentile, ${h.s}"></div></div><span class="v">${unitFmt(f, h.m[f])} · ${ord(h.p[f])}</span></div>`).join("");
   const stats = ["xwoba", "woba", "barrel_rate", "k_rate", "whiff_rate"].map(k => `<div class="stat"><span class="k">${OUT[k]}</span><span class="v">${fmt(k, h.o[k])}</span></div>`).join("");
   const hist = rows.map(r => `<span><span class="chip" style="--tc:${TC(r.t)}"></span>${r.s}: ${esc(R.types[r.t].name)}</span>`).join("");
-  $("hcard").innerHTML = `<div class="head"><h3>${esc(h.n)} <span class="muted" style="font-size:.9rem">${h.s} · bats ${h.b} · ${h.sw} competitive swings${h.pa ? " · " + h.pa + " PA" : ""}</span></h3></div>
+  const bats = h.b === "S" ? "switch hitter" : "bats " + h.b;
+  $("hcard").innerHTML = `<div class="head"><h3>${esc(nameOf[id])} <span class="muted" style="font-size:.9rem">${h.s} · ${bats} · ${h.sw} competitive swings${h.pa ? " · " + h.pa + " PA" : ""}</span></h3></div>
     <p><span class="tchip" style="--tc:${TC(h.t)}"><span class="chip"></span>${esc(t.name)}</span>: ${fitWord(h.fit)}.</p>
-    <div class="muted" style="font-size:.8rem">Measure and percentile among qualified hitters that season</div>
+    <div class="muted" style="font-size:.8rem">Measure and percentile among hitters with 100+ competitive swings that season</div>
     <div>${prow}</div>
     <div class="stats">${stats}</div>
-    <p style="font-size:.9rem"><b>Most similar swings in ${h.s}:</b> ${h.c.map(c => `<a href="#lookup" data-name="${esc(c)}">${esc(c)}</a>`).join(", ")}</p>
+    <p style="font-size:.9rem"><b>Most similar swings in ${h.s}:</b> ${h.c.map(c => `<a href="#lookup" data-id="${c}">${esc(label(c))}</a>`).join(", ")}</p>
     <div class="hist">${hist}</div>`;
 }
 $("q").addEventListener("input", showHitter);
 $("season").addEventListener("change", showHitter);
-$("hcard").addEventListener("click", e => { const a = e.target.closest("[data-name]"); if (a) { e.preventDefault(); $("q").value = a.dataset.name; showHitter(); } });
+$("hcard").addEventListener("click", e => { const a = e.target.closest("[data-id]"); if (a) { e.preventDefault(); $("q").value = label(+a.dataset.id); showHitter(); } });
 const seed = H.filter(h => h.s === last).sort((a, b) => (b.pa || 0) - (a.pa || 0))[0];
-if (seed) { $("q").value = seed.n; showHitter(); }
+if (seed) { $("q").value = label(seed.id); showHitter(); }
 
 // stability
 $("carry-intro").textContent = `Before asking whether types last, check the measures underneath them. Each bar is the correlation between a hitter's value in one season and the next, across ${R.carryover[0].pairs} back-to-back hitter-seasons.`;
-$("carry-sub").textContent = "Pearson r, both season pairs combined. 1.0 would mean a hitter's value never changes relative to the league.";
+$("carry-sub").textContent = `Pearson r, both season pairs combined. 1.0 would mean a hitter's value never changes relative to the league. For comparison (150+ PA both seasons): whiff % ${oc.whiff_rate.toFixed(2)}, K % ${oc.k_rate.toFixed(2)}, barrel % ${oc.barrel_rate.toFixed(2)}, xwOBA ${oc.xwoba.toFixed(2)}, wOBA ${oc.woba.toFixed(2)}.`;
 $("carry-bars").innerHTML = R.carryover.map(c => `<div class="hbar"><span>${R.features[c.feature].label}</span><div class="track"><div class="fill" style="width:${c.r_all * 100}%" data-tip="${esc(R.features[c.feature].label)}<br>r = ${c.r_all.toFixed(3)} (${Object.keys(c).filter(k => k.startsWith("r_2")).map(k => k.slice(2).replace("_", "→") + ": " + c[k].toFixed(2)).join(", ")})"></div></div><span class="v">${c.r_all.toFixed(2)}</span></div>`).join("");
 $("kept-text").innerHTML = `Types hold up too. Of ${tr.pairs} back-to-back hitter-seasons, ${pct(tr.kept_share)} kept the same type, against ${pct(tr.chance_share)} expected by chance. Each type keeps between ${pct(Math.min(...Object.values(tr.kept_by_type)))} and ${pct(Math.max(...Object.values(tr.kept_by_type)))} of its hitters. Most moves come from hitters who sat near a boundary to begin with:`;
 const fq = tr.kept_by_fit_quartile;
@@ -344,7 +366,7 @@ $("matrix").innerHTML = `<thead><tr><th class="rowh">From \\ to</th>${R.types.ma
 // prediction
 const tgts = [...new Set(R.prediction.map(p => p.target))];
 const n = R.prediction[0].n;
-$("predict-intro").innerHTML = `For ${n} hitters with at least 150 PA in back-to-back seasons, I predicted next season's results from this season's. The baseline uses only the hitter's own prior-season value of the same stat. Then I added either the swing type or the six raw swing measures, and checked how much the out-of-sample R² improved.`;
+$("predict-intro").innerHTML = `For ${n} back-to-back hitter-season pairs (${R.prediction[0].hitters} hitters) with at least 150 PA in both seasons, I predicted next season's results from this season's. The baseline uses only the hitter's own prior-season value of the same stat. Then I added either the swing type or the six raw swing measures, and checked how much the out-of-sample R² improved.`;
 const gmax = Math.max(...R.prediction.filter(p => p.spec !== "prior" && p.spec !== "type only").map(p => Math.abs(p.r2_gain_vs_prior)), 0.01);
 $("gain-bars").innerHTML = tgts.map(t => {
   const line = (spec, ci, lab) => { const p = pr(t, spec), g = p.r2_gain_vs_prior, w = Math.max(g, 0) / gmax * 100;
@@ -363,6 +385,7 @@ const method = [
   `Hitter-seasons with at least 100 competitive swings on Savant's bat-tracking boards, ${R.seasons[0]}–${last} regular seasons. Results come from Savant's custom leaderboard.`,
   `The six measures are standardized across all seasons together, then grouped with k-means (50 random starts). Types are ordered by bat speed and named by rule from their averages, so a re-run gives the same names.`,
   `Types are fit on all seasons at once, so the year-to-year test asks whether a hitter lands in the same region of one shared map, not whether a fresh clustering would agree.`,
+  `The case for ${R.k} types is modest: its year-to-year kappa is only slightly above the alternatives, and it is measured on the same data used to fit the types.`,
   `The borders between types are soft. At ${R.k} types, refits on resampled data agree with the full-data fit at ${R.k_selection.find(s => s.k === R.k).bootstrap_ari.toFixed(2)} (adjusted Rand index), so read a hitter's fit clarity alongside the label.`,
   `Bat speed is partly talent rather than style, so the biggest split is fast-and-long against slow-and-short. Clustering on shape alone (without bat speed and length) is a natural next step.`,
   `Swing path tilt depends on pitch height, and attack direction and contact depth depend on pitch location and timing, so each partly reflects how a hitter was pitched.`,

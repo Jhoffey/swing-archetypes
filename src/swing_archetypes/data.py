@@ -93,11 +93,15 @@ def load_season(raw_dir: Path, season: int) -> pd.DataFrame:
         st = _read(st_path).rename(columns={
             "id": "player_id", "side": "bats", "avg_foot_sep": "foot_sep",
             "avg_stance_angle": "stance_angle", "avg_batter_y_position": "box_depth"})
-        # Switch hitters have one row per side: keep the side the swing-path
-        # board reports for them.
-        st = st[["player_id", "bats", "foot_sep", "stance_angle", "box_depth"]]
-        df = df.merge(st.drop_duplicates(["player_id", "bats"]),
-                      on=["player_id", "bats"], how="left", validate="one_to_one")
+        # Switch hitters get one stance row per side, while the swing-path
+        # board lists them once (as "R") with both sides' swings pooled. Mark
+        # them "S" and leave their stance blank rather than pick one side.
+        sides = st.groupby("player_id")["bats"].nunique()
+        switch = set(sides[sides > 1].index)
+        df.loc[df["player_id"].isin(switch), "bats"] = "S"
+        st = st[~st["player_id"].isin(switch)]
+        st = st[["player_id", "foot_sep", "stance_angle", "box_depth"]].drop_duplicates("player_id")
+        df = df.merge(st, on="player_id", how="left", validate="one_to_one")
     if tm_path.exists():
         tm = _read(tm_path).rename(columns={"id": "player_id"})
         tm = tm.drop_duplicates("player_id")

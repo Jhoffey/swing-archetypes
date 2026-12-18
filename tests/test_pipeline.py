@@ -8,7 +8,8 @@ from swing_archetypes.data import FEATURES, _flip_name, load_season, load_season
 from swing_archetypes.predict import next_season_value
 from swing_archetypes.report import run
 from swing_archetypes.site import build_site
-from swing_archetypes.stability import season_pairs, type_transitions
+from swing_archetypes.stability import change_vs_change, season_pairs, type_transitions
+from swing_archetypes.predict import _weighted_r2
 
 
 def test_flip_name():
@@ -21,9 +22,18 @@ def test_load_season_merges_and_keeps_switch_hitter_side(raw_dir):
     df = load_season(raw_dir, 2024)
     assert len(df) == 60 and df["player_id"].is_unique
     assert set(FEATURES) <= set(df.columns)
-    # 1003 bats L on the swing-path board, so the L stance row (30.0) is used.
-    assert df.loc[df["player_id"] == 1003, "foot_sep"].item() == 30.0
-    assert df.loc[df["player_id"] == 1003, "name"].item() == "First1003 Last1003"
+    # 1003 has stance rows for both sides: marked a switch hitter, stance blank.
+    sw = df[df["player_id"] == 1003]
+    assert sw["bats"].item() == "S" and np.isnan(sw["foot_sep"].item())
+    assert sw["name"].item() == "First1003 Last1003"
+    assert df.loc[df["player_id"] == 1000, "foot_sep"].item() == 30.0
+    assert (df.loc[df["player_id"] != 1003, "bats"] == "R").all()
+
+
+def test_timing_scaled_to_percent_and_missing_is_nan(raw_dir):
+    df = load_season(raw_dir, 2024).set_index("player_id")
+    assert df.loc[1000, "early_rate"] == 20.0 and df.loc[1000, "over_rate"] == 10.0
+    assert np.isnan(df.loc[1050, "early_rate"])
 
 
 def test_load_seasons_filters_swings(raw_dir):
@@ -98,3 +108,31 @@ def test_full_run_and_site(raw_dir, tmp_path):
     page = build_site(res, hitters, tmp_path / "index.html").read_text()
     assert page.count("</script>") == 1
     assert "__RESULTS__" not in page and "__HITTERS__" not in page
+
+
+def test_weighted_r2_matches_unweighted_with_equal_weights():
+    y = np.array([1.0, 2.0, 3.0, 4.0]); yhat = np.array([1.1, 1.9, 3.2, 3.8])
+    from sklearn.metrics import r2_score
+    assert abs(_weighted_r2(y, yhat, np.ones(4)) - r2_score(y, yhat)) < 1e-12
+    # Weight only on perfectly predicted points -> R^2 of 1.
+    assert _weighted_r2(np.array([1.0, 3.0, 5.0]), np.array([1.0, 3.0, 0.0]), np.array([1.0, 1.0, 0.0])) == 1.0
+
+
+def test_change_vs_change_sign():
+    df = pd.DataFrame({"player_id": [1, 1, 2, 2, 3, 3], "name": list("aabbcc"),
+                       "season": [2024, 2025] * 3, "pa": 200,
+                       "bat_speed": [70, 72, 70, 70, 71, 70], "xwoba": [.3, .32, .3, .3, .31, .3]})
+    res = change_vs_change(df, [("bat_speed", "xwoba")])
+    assert res["r"].item() > 0.99 and abs(res["slope"].item() - 0.01) < 1e-9
+
+
+def test_kept_by_fit_uses_season_n_margin():
+    # Clear fits (high margin) keep their type; boundary hitters switch.
+    n = 8
+    df = pd.DataFrame({"player_id": np.repeat(np.arange(n), 2), "name": "x",
+                       "season": [2024, 2025] * n,
+                       "swing_type": sum(([0, 0] if i >= 4 else [0, 1] for i in range(n)), []),
+                       "margin": sum(([i / 10, 0.0] for i in range(n)), [])})
+    tr = type_transitions(df, ["A", "B"])
+    assert tr["kept_by_fit_quartile"]["least clear"] == 0.0
+    assert tr["kept_by_fit_quartile"]["most clear"] == 1.0

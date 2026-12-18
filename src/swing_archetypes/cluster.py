@@ -107,9 +107,11 @@ def _plane_word(z: pd.Series) -> str | None:
 def _contact_word(z: pd.Series) -> str | None:
     # contact_depth: bigger = ball met farther out in front of the body.
     # attack_direction: more negative = bat moving toward the pull side.
-    if z["contact_depth"] >= 0.5 or z["attack_direction"] <= -0.5:
+    # Both point the same way when contact is early, so average them.
+    front = (z["contact_depth"] - z["attack_direction"]) / 2
+    if front >= 0.5:
         return "out in front"
-    if z["contact_depth"] <= -0.5 or z["attack_direction"] >= 0.5:
+    if front <= -0.5:
         return "deep contact"
     return None
 
