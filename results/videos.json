@@ -1,0 +1,302 @@
+{
+ "592663": {
+  "season": 2026,
+  "type": "Big steep uppercut, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=2fec8f7d-6f3d-379b-b9d0-b4a3bef97419",
+  "date": "2026-09-08",
+  "pitch": "Sweeper",
+  "result": "double play",
+  "swing": {
+   "bat_speed": 72.2,
+   "swing_length": 7.1,
+   "attack_angle": 10.3,
+   "attack_direction": -2.6,
+   "swing_tilt": 32.0
+  }
+ },
+ "678662": {
+  "season": 2026,
+  "type": "Big steep uppercut, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=73e59ea5-456e-302d-b12a-27a5d809c592",
+  "date": "2026-05-15",
+  "pitch": "Slider",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 71.1,
+   "swing_length": 7.6,
+   "attack_angle": 12.6,
+   "attack_direction": -3.5,
+   "swing_tilt": 34.6
+  }
+ },
+ "691781": {
+  "season": 2026,
+  "type": "Big steep uppercut, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=bf9a51af-7c48-3654-acd1-7f1c8c8e6436",
+  "date": "2026-08-09",
+  "pitch": "Slider",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 74.3,
+   "swing_length": 7.4,
+   "attack_angle": 9.1,
+   "attack_direction": 0.0,
+   "swing_tilt": 36.7
+  }
+ },
+ "606192": {
+  "season": 2026,
+  "type": "Big steep uppercut, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=84fffa66-f559-32a6-a96c-1f997d5f2e33",
+  "date": "2026-03-31",
+  "pitch": "Sinker",
+  "result": "single",
+  "swing": {
+   "bat_speed": 73.2,
+   "swing_length": 7.8,
+   "attack_angle": 14.4,
+   "attack_direction": -1.9,
+   "swing_tilt": 31.9
+  }
+ },
+ "521692": {
+  "season": 2026,
+  "type": "Big steep uppercut, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=63c779c4-6796-3a53-a128-5b70e68ecc2e",
+  "date": "2026-09-06",
+  "pitch": "Cutter",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 70.6,
+   "swing_length": 7.6,
+   "attack_angle": 12.6,
+   "attack_direction": -1.6,
+   "swing_tilt": 33.4
+  }
+ },
+ "680777": {
+  "season": 2026,
+  "type": "Flat swing",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=d121386d-6dab-37e2-b340-ddefc754f55e",
+  "date": "2026-04-18",
+  "pitch": "4-Seam Fastball",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 74.6,
+   "swing_length": 7.4,
+   "attack_angle": 9.0,
+   "attack_direction": -1.9,
+   "swing_tilt": 29.4
+  }
+ },
+ "592626": {
+  "season": 2026,
+  "type": "Flat swing",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=d70c279f-82c4-33f2-b57d-a56d125bfdef",
+  "date": "2026-08-15",
+  "pitch": "Slider",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 72.4,
+   "swing_length": 7.4,
+   "attack_angle": 6.9,
+   "attack_direction": -2.7,
+   "swing_tilt": 26.9
+  }
+ },
+ "661388": {
+  "season": 2026,
+  "type": "Flat swing",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=13bd5953-e915-3985-a29b-bbe6ce23811b",
+  "date": "2026-05-02",
+  "pitch": "Sinker",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 73.3,
+   "swing_length": 7.2,
+   "attack_angle": 6.9,
+   "attack_direction": 4.5,
+   "swing_tilt": 25.5
+  }
+ },
+ "672724": {
+  "season": 2026,
+  "type": "Flat swing",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=8b230ab5-2476-36b2-b3c2-e6eb4cf90b9d",
+  "date": "2026-04-04",
+  "pitch": "Sinker",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 72.8,
+   "swing_length": 7.4,
+   "attack_angle": 8.5,
+   "attack_direction": -0.9,
+   "swing_tilt": 29.1
+  }
+ },
+ "686611": {
+  "season": 2026,
+  "type": "Flat swing",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=eef84496-5898-399d-81ce-65fa4726508d",
+  "date": "2026-06-12",
+  "pitch": "4-Seam Fastball",
+  "result": "home run",
+  "swing": {
+   "bat_speed": 73.9,
+   "swing_length": 7.6,
+   "attack_angle": 9.1,
+   "attack_direction": -2.3,
+   "swing_tilt": 30.6
+  }
+ },
+ "593428": {
+  "season": 2026,
+  "type": "Uppercut, out in front",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=a2e7cc11-e23a-3f96-a196-277043a61ea3",
+  "date": "2026-05-18",
+  "pitch": "Sinker",
+  "result": "single",
+  "swing": {
+   "bat_speed": 73.1,
+   "swing_length": 7.5,
+   "attack_angle": 12.6,
+   "attack_direction": -3.6,
+   "swing_tilt": 32.9
+  }
+ },
+ "624424": {
+  "season": 2026,
+  "type": "Uppercut, out in front",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=389f0078-efaa-3a49-8bd8-230cfca249ec",
+  "date": "2026-07-07",
+  "pitch": "Changeup",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 73.3,
+   "swing_length": 7.3,
+   "attack_angle": 11.1,
+   "attack_direction": -6.2,
+   "swing_tilt": 31.5
+  }
+ },
+ "573262": {
+  "season": 2026,
+  "type": "Uppercut, out in front",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=ccd5812d-57bf-320e-b61e-1a923becc10c",
+  "date": "2026-07-23",
+  "pitch": "Knuckle Curve",
+  "result": "single",
+  "swing": {
+   "bat_speed": 70.7,
+   "swing_length": 7.6,
+   "attack_angle": 12.9,
+   "attack_direction": -5.3,
+   "swing_tilt": 31.1
+  }
+ },
+ "665161": {
+  "season": 2026,
+  "type": "Uppercut, out in front",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=59f990b4-d75e-39d2-82c8-a1fddc840b85",
+  "date": "2026-04-06",
+  "pitch": "Slider",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 72.6,
+   "swing_length": 7.7,
+   "attack_angle": 17.1,
+   "attack_direction": -8.2,
+   "swing_tilt": 29.4
+  }
+ },
+ "682657": {
+  "season": 2026,
+  "type": "Uppercut, out in front",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=1f4f899c-b61a-3d24-a2ae-12864f54388a",
+  "date": "2026-05-23",
+  "pitch": "Split-Finger",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 71.1,
+   "swing_length": 7.5,
+   "attack_angle": 8.2,
+   "attack_direction": -1.3,
+   "swing_tilt": 34.3
+  }
+ },
+ "665926": {
+  "season": 2026,
+  "type": "Compact level, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=2d64fb38-8395-3c3b-a99e-f8f8280ca6c5",
+  "date": "2026-04-05",
+  "pitch": "Sweeper",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 68.9,
+   "swing_length": 7.1,
+   "attack_angle": 9.8,
+   "attack_direction": 6.8,
+   "swing_tilt": 32.5
+  }
+ },
+ "702616": {
+  "season": 2026,
+  "type": "Compact level, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=dd489fc1-7860-3020-8b11-bd5c226a3efb",
+  "date": "2026-05-26",
+  "pitch": "Split-Finger",
+  "result": "single",
+  "swing": {
+   "bat_speed": 72.0,
+   "swing_length": 7.1,
+   "attack_angle": 7.6,
+   "attack_direction": -0.2,
+   "swing_tilt": 32.9
+  }
+ },
+ "701675": {
+  "season": 2026,
+  "type": "Compact level, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=20b41729-a2a7-3884-b5c0-c41bb3f5ddf9",
+  "date": "2026-04-28",
+  "pitch": "4-Seam Fastball",
+  "result": "single",
+  "swing": {
+   "bat_speed": 71.1,
+   "swing_length": 7.0,
+   "attack_angle": 4.9,
+   "attack_direction": -1.0,
+   "swing_tilt": 33.6
+  }
+ },
+ "687462": {
+  "season": 2026,
+  "type": "Compact level, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=6c85214a-8934-36ad-91dc-339ad3296c9d",
+  "date": "2026-08-26",
+  "pitch": "Slider",
+  "result": "single",
+  "swing": {
+   "bat_speed": 69.4,
+   "swing_length": 6.9,
+   "attack_angle": 9.3,
+   "attack_direction": 0.5,
+   "swing_tilt": 34.9
+  }
+ },
+ "666152": {
+  "season": 2026,
+  "type": "Compact level, deep contact",
+  "url": "https://baseballsavant.mlb.com/sporty-videos?playId=1b6053c8-f86d-3009-acc4-ecb715b36ac3",
+  "date": "2026-04-22",
+  "pitch": "Split-Finger",
+  "result": "field out",
+  "swing": {
+   "bat_speed": 69.0,
+   "swing_length": 7.3,
+   "attack_angle": 6.1,
+   "attack_direction": -4.4,
+   "swing_tilt": 33.6
+  }
+ }
+}

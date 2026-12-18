@@ -13,12 +13,12 @@ Groups MLB hitters into swing types using Statcast bat tracking, then asks two q
 4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.029 (xwOBA).
 5. **When swings change, results move with them.** Year over year, each +1 mph of bat speed goes with +1.1 points of barrel % and +9 points of xwOBA. Each +1 ft of swing length goes with +7 points of whiff %. These are correlations, not causes.
 
-| Type | What stands out | 2026 examples |
+| Type | What stands out | Most typical 2026 hitters (300+ PA) |
 |---|---|---|
-| Big steep uppercut, deep contact | Long, fast, steep swing, ball met deep | Pete Alonso, Ben Rice, Jackson Merrill |
-| Flat swing | Fast bat on a flat plane and low attack angle | Fernando Tatis Jr., Trea Turner, Manny Machado |
-| Uppercut, out in front | High attack angle, pull-side direction, contact far out front | Pete Crow-Armstrong, Kyle Schwarber, Michael Busch |
-| Compact level, deep contact | Short, slower, level swing; ball met deep, bat path toward the opposite field | Bo Bichette, Nico Hoerner, Freddie Freeman |
+| Big steep uppercut, deep contact | Long, fast, steep swing, ball met deep | J.T. Realmuto, Ezequiel Tovar, Brady House |
+| Flat swing | Fast bat on a flat plane and low attack angle | Ryan Jeffers, Joc Pederson, William Contreras |
+| Uppercut, out in front | High attack angle, pull-side direction, contact far out front | Xander Bogaerts, Michael Conforto, Mike Yastrzemski |
+| Compact level, deep contact | Short, slower, level swing; ball met deep, bat path toward the opposite field | Andrés Giménez, Jackson Holliday, Nathan Church |
 
 ## Data
 
@@ -39,6 +39,7 @@ Raw CSVs are not committed; `scripts/run_all.py` downloads them into `data/raw/`
 * **Features.** Six season averages per hitter, standardized across all seasons together.
 * **Clustering.** k-means with 50 random starts. k is chosen from 3–8 by the highest year-to-year Cohen's kappa, with bootstrap agreement (adjusted Rand index), silhouette and Gaussian-mixture BIC reported alongside (`results/results.json`, `k_selection`). Types are ordered by bat speed and named by rule from their centers, so re-runs give the same labels.
 * **Stability.** Year-to-year Pearson r for each measure; a transition matrix of types between consecutive seasons; share kept versus the share expected by chance; share kept by quartile of fit clarity (distance to the second-nearest center minus distance to the nearest).
+* **Most typical hitters.** For each type, the regulars (300+ PA) closest to the type's center. For each of them, a "typical swing" clip: the ball in play whose pitch-level bat speed, swing length, attack angle, attack direction and swing path tilt sit closest to the hitter's own season averages (distance in units of the hitter's own pitch-to-pitch spread; bunts and the slowest 10% of swings excluded). Clips are linked on Baseball Savant, not rehosted.
 * **Prediction.** Hitters with 150+ PA in back-to-back seasons. Linear models for season N+1 from season N, weighted by N+1 PA. Five folds grouped by hitter, repeated 20 times with different splits. Specs: prior stat only; plus swing type; plus the six swing measures; swing type alone.
 
 ## Limits
@@ -55,6 +56,7 @@ Raw CSVs are not committed; `scripts/run_all.py` downloads them into `data/raw/`
 pip install -r requirements.txt
 python scripts/run_all.py            # download (first run), analyze, build site/index.html
 python scripts/run_all.py --refresh  # re-download from Savant
+python scripts/run_all.py --videos   # also pick a typical-swing video for each most typical hitter
 pytest                               # unit tests on synthetic data
 ```
 
@@ -71,6 +73,7 @@ src/swing_archetypes/
   predict.py    next-season prediction tests
   report.py     run everything, write results/
   site.py       build the static results page
+  video.py      pick one typical swing on video per most typical hitter
 scripts/run_all.py
 notebooks/swing_archetypes.ipynb
 tests/
