@@ -8,7 +8,7 @@ Groups MLB hitters into swing types using Statcast bat tracking, then asks two q
 ## Findings (2024–2026, 1,534 hitter-seasons, 721 hitters)
 
 1. **Swings form one continuous cloud, not separate species.** A Gaussian mixture fits best with a single component. The four types are a useful map of that cloud, chosen because four gave the most year-to-year agreement (Cohen's kappa 0.66).
-2. **Swing measures barely move from year to year.** Year-to-year r: swing length 0.93, bat speed 0.92, swing path tilt 0.92, attack angle 0.85, contact depth 0.85, attack direction 0.79. That is on par with whiff % (0.85) and K % (0.78), and far steadier than xwOBA (0.62) or wOBA (0.41) for the same hitters (150+ PA both seasons).
+2. **Swing measures barely move from year to year.** Year-to-year r: swing length 0.93, bat speed 0.92, swing path tilt 0.92, attack angle 0.85, contact depth 0.85, attack direction 0.79. That is on par with whiff % (0.85) and K % (0.78), and far steadier than xwOBA (0.62) or wOBA (0.41). The swing r values use all 796 back-to-back pairs with 100+ competitive swings; the outcome r values use the 603 pairs with 150+ PA in both seasons (see Limitations).
 3. **Most hitters keep their type.** 75% have the same type the next season (25% by chance). Hitters who fit their type clearly keep it 91% of the time; hitters near a boundary keep it 55% of the time.
 4. **The label adds almost nothing to a projection; the measurements do.** On top of a hitter's own prior-season stat, swing type adds at most 0.004 R² to next season's wOBA, xwOBA, barrel %, K % or whiff %. The six raw swing measures add up to 0.049 (barrel %) and 0.029 (xwOBA).
 5. **When swings change, results move with them.** Year over year, each +1 mph of bat speed goes with +1.1 points of barrel % and +9 points of xwOBA. Each +1 ft of swing length goes with +7 points of whiff %. These are correlations, not causes.
@@ -42,8 +42,13 @@ Raw CSVs are not committed; `scripts/run_all.py` downloads them into `data/raw/`
 * **Most typical hitters.** For each type, the regulars (300+ PA) closest to the type's center. For each of them, a "typical swing" clip: the ball in play whose pitch-level bat speed, swing length, attack angle, attack direction and swing path tilt sit closest to the hitter's own season averages (distance in units of the hitter's own pitch-to-pitch spread; bunts and the slowest 10% of swings excluded). Clips are linked on Baseball Savant, not rehosted.
 * **Prediction.** Hitters with 150+ PA in back-to-back seasons. Linear models for season N+1 from season N, weighted by N+1 PA. Five folds grouped by hitter, repeated 20 times with different splits. Specs: prior stat only; plus swing type; plus the six swing measures; swing type alone.
 
-## Limits
+## Limitations
 
+Found in a December 2026 review and re-checked on `results/hitter_swing_types.csv`. The published method and numbers are unchanged; these are known weak spots.
+
+* **Seasons are standardized together.** League averages drift (mean bat speed 71.15, 71.55, 71.86 mph in 2024–26), so part of the year-to-year type switching is the league moving, not the hitter. With z-scores taken within each season, the year-to-year kappa at k = 4 rises from 0.661 to 0.676 and the type shares stay flat across seasons.
+* **k = 4 is not a clear winner.** Resampling hitters (300 bootstraps, labels held fixed), k = 4 had the highest year-to-year kappa in only 55% of resamples (k = 2 in 28%, k = 6 in 10%). Treat four types as a presentation choice.
+* **The swing-versus-outcome comparison in Finding 2 uses different samples.** Swing-measure r comes from 796 hitter pairs (100+ competitive swings), outcome r from 603 pairs (150+ PA in both seasons). On the 603-pair sample the swing r values are slightly higher (0.83–0.94), so the conclusion holds, but the two columns are not the same hitters.
 * The case for four types is modest. Its year-to-year kappa (0.661) is only slightly above k = 2 (0.646) and k = 6 (0.638), and it is measured on the same data used to fit the types.
 * At four types, refits on resampled data agree with the full fit at ARI 0.60, so the borders between types move. Read the fit clarity alongside the label.
 * Bat speed and swing length are partly talent, so the biggest split is swing size. Clustering on shape alone is a natural follow-up.

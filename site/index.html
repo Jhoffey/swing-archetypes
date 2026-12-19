@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Grouping MLB hitters into swing types with Statcast bat tracking: how stable the types are and what they predict.">
 <title>Swing types from MLB bat tracking · Jason Hoffmann</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jason Hoffmann Baseball Analytics">
+<meta property="og:title" content="Swing types from MLB bat tracking · Jason Hoffmann">
+<meta property="og:description" content="Grouping MLB hitters into swing types with Statcast bat tracking: how stable the types are and what they predict.">
+<meta property="og:url" content="https://jhoffey.github.io/research/swing-types/">
+<meta property="og:image" content="https://jhoffey.github.io/assets/img/headshot.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/jpeg" href="../../assets/img/headshot.jpg">
+<link rel="apple-touch-icon" href="../../assets/img/headshot.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -39,7 +48,7 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 0 56px;
 }
-.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 44px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: .01em; text-wrap: balance; margin: 0; line-height: 1.05; }
@@ -85,7 +94,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 /* article pages */
 .top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:22px; font-family:var(--mono); font-size:.8rem; flex-wrap:wrap; }
 .top nav { display:flex; gap:16px; flex-wrap:wrap; }
-.article { max-width: 760px; margin: 0 auto; width:100%; display:block; }
+.article { max-width: 760px; margin: 0 auto; width:100%; display:block; min-width: 0; }
 .article h1 { margin: 10px 0 12px; }
 .article h2 { margin: 42px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
 .article h3 { margin: 26px 0 8px; font-size:1.25rem; }
@@ -137,8 +146,8 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
   --pos: #338ced; --neg: #eb6263; --mid: #383838;
   --seq-lo: #1d2a3a; --seq-hi: #6aabf1;
 }
-.wrap { grid-template-columns: minmax(0, 1fr); }
-.article, .wide { min-width: 0; }
+.page-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; min-width: 0; }
+.wide { min-width: 0; }
 .wide { max-width: 1080px; }
 .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; margin: 14px 0; }
 .type { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--tc); padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
@@ -196,6 +205,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 .matrix td, .matrix th { text-align: center; }
 .matrix td.cell { font-family: var(--mono); min-width: 64px; }
 .matrix th.rowh { text-align: left; }
+[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 6px 9px; font-size: .8rem; box-shadow: 0 2px 8px rgba(0,0,0,.15); max-width: 260px; display: none; }
 @media (max-width: 560px) {
   .zrow { grid-template-columns: 100px 1fr 50px; }
@@ -209,7 +219,8 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 <div class="wrap">
   <div class="top"><a href="../../">← Jason Hoffmann · portfolio</a>
     <nav><a href="../../research/">Research</a><a href="https://github.com/Jhoffey/swing-archetypes">Code</a><a href="../../#about">Contact</a></nav></div>
-  <main class="article">
+  <main class="page-main">
+<div class="article">
 
 <div class="eyebrow"><span class="seam"></span>Research · December 2026</div>
 <h1>Swing types from MLB bat tracking</h1>
@@ -228,9 +239,9 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 
 <h2 id="types">The swing types</h2>
 <p id="types-intro"></p>
-</main>
+</div>
 <div class="article wide"><div class="types" id="type-cards"></div></div>
-<main class="article">
+<div class="article">
 <p class="cap">Bars show how far each type's average sits from the league average, in standard deviations (SD). Blue is above average, red below. Attack direction is negative toward the pull side; contact point depth is larger when the ball is met farther out in front.</p>
 <div class="tbl"><table id="profile-table"></table></div>
 <p class="cap">Averages are weighted by plate appearances for results and by competitive swings for swing measures. Stance and timing come from Savant's batting-stance and swing-timing boards. Timing is missing for about 30% of hitter-seasons, and stance is left blank for switch hitters, whose two sides can't be pooled.</p>
@@ -271,6 +282,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 <div class="tbl"><table id="k-table"></table></div>
 <p class="cap">Year-to-year kappa measures how often hitters keep their type beyond what chance alone would give (0 = chance, 1 = always). Bootstrap agreement compares fits on resampled data with the full-data fit. The Gaussian-mixture column is the change in BIC against a single cluster; positive means a single cloud fits better.</p>
 <p class="cap">Video clips open on Baseball Savant and belong to MLB. Data: <a href="https://baseballsavant.mlb.com/leaderboard/bat-tracking">Baseball Savant</a> bat-tracking, swing-path, batting-stance, swing-timing and custom leaderboards (MLB Advanced Media). Code and full results: <a href="https://github.com/Jhoffey/swing-archetypes">https://github.com/Jhoffey/swing-archetypes</a>.</p>
+</div>
 </main>
   <footer>Jason Hoffmann · built with Python (pandas, scikit-learn) · data from Baseball Savant</footer>
 </div>
@@ -289,14 +301,36 @@ const fmt = (k, v) => v == null ? "–" : (["woba","xwoba"].includes(k) ? v.toFi
 const unitFmt = (f, v) => v == null ? "–" : v.toFixed(f === "swing_length" ? 2 : 1) + " " + R.features[f].unit;
 const last = R.seasons[R.seasons.length - 1];
 
-// tooltip
+// tooltip: mouse hover, keyboard focus and tap
 const tip = $("tip");
+let tipFrom = null;  // element whose tip was opened by focus or tap
+const showTip = (t, cx, cy) => {
+  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
+  const x = Math.max(8, Math.min(cx + 14, innerWidth - tip.offsetWidth - 8));
+  const y = cy + 14 + tip.offsetHeight > innerHeight - 8 ? cy - tip.offsetHeight - 14 : cy + 14;
+  tip.style.left = x + "px"; tip.style.top = Math.max(8, y) + "px";
+};
+const hideTip = () => { tip.style.display = "none"; tipFrom = null; };
+const showTipAt = t => { const b = t.getBoundingClientRect(); tipFrom = t; showTip(t, b.left + Math.min(b.width, 40) / 2, b.bottom - 8); };
 document.addEventListener("mousemove", e => {
   const t = e.target.closest("[data-tip]");
-  if (!t) { tip.style.display = "none"; return; }
-  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
-  tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";
+  if (t) { tipFrom = null; showTip(t, e.clientX, e.clientY); }
+  else if (!tipFrom) tip.style.display = "none";
+});
+document.addEventListener("focusin", e => { const t = e.target.closest("[data-tip]"); if (t) showTipAt(t); else hideTip(); });
+document.addEventListener("focusout", e => { if (e.target === tipFrom) hideTip(); });
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t && !t.matches("a, button")) showTipAt(t);
+  else if (!t) hideTip();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+addEventListener("scroll", () => { if (tipFrom) showTipAt(tipFrom); }, {passive: true});
+// make every tooltip reachable by keyboard; bars with no text get the tip as their name
+const tipText = s => { const d = document.createElement("div"); d.innerHTML = s.replace(/<br>/g, ", "); return d.textContent; };
+const tipify = root => root.querySelectorAll("[data-tip]").forEach(el => {
+  if (!el.matches("a[href], button, input, select")) el.tabIndex = 0;
+  if (!el.textContent.trim()) { el.setAttribute("role", "img"); el.setAttribute("aria-label", tipText(el.dataset.tip)); }
 });
 
 // lede + summary
@@ -390,6 +424,7 @@ function showHitter() {
     <div class="stats">${stats}</div>
     <p style="font-size:.9rem"><b>Most similar swings in ${h.s}:</b> ${h.c.map(c => `<a href="#lookup" data-id="${c}">${esc(label(c))}</a>`).join(", ")}</p>
     <div class="hist">${hist}</div>`;
+  tipify($("hcard"));
 }
 $("type-cards").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (a) { e.preventDefault(); shownId = null; $("q").value = label(+a.dataset.pick); showHitter(); $("lookup").scrollIntoView({behavior: "smooth"}); } });
 $("q").addEventListener("input", showHitter);
@@ -406,13 +441,36 @@ $("kept-text").innerHTML = `Types hold up too. Of ${tr.pairs} back-to-back hitte
 const fq = tr.kept_by_fit_quartile;
 $("fit-bars").innerHTML = Object.entries(fq).map(([q, v]) => `<div class="hbar"><span>${q === "least clear" ? "Least clear fit" : q === "most clear" ? "Clearest fit" : q + " quarter"}</span><div class="track"><div class="fill" style="width:${v * 100}%" data-tip="${pct(v)} kept their type"></div><div class="ref" style="left:${tr.chance_share * 100}%" data-tip="Chance: ${pct(tr.chance_share)}"></div></div><span class="v">${pct(v)}</span></div>`).join("");
 const mx = Math.max(...tr.matrix.flat());
+// Text on a matrix cell: the theme's ink or background colour, white or black,
+// whichever contrasts most with the cell's actual colour (the same oklab
+// color-mix of --seq-hi and --seq-lo that the CSS paints).
+const hexRgb = h => { h = h.trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, c => c + c); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
+const toLin = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const toGam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+const rgbOklab = rgb => { const [r, g, b] = rgb.map(toLin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]; };
+const oklabRgb = ([L, A, B]) => { const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s].map(c => Math.min(1, Math.max(0, toGam(c)))); };
+const lum = rgb => { const [r, g, b] = rgb.map(toLin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+function cellInk(p) {
+  const cs = getComputedStyle(document.body), hi = rgbOklab(hexRgb(cs.getPropertyValue("--seq-hi"))), lo = rgbOklab(hexRgb(cs.getPropertyValue("--seq-lo")));
+  const bg = oklabRgb(hi.map((v, i) => v * p + lo[i] * (1 - p)));
+  const opts = [["#fff", [1, 1, 1]], ["var(--ink)", hexRgb(cs.getPropertyValue("--ink"))], ["var(--bg)", hexRgb(cs.getPropertyValue("--bg"))], ["#000", [0, 0, 0]]];
+  return opts.reduce((best, o) => contrast(bg, o[1]) > contrast(bg, best[1]) ? o : best)[0];
+}
+const paintMatrix = () => document.querySelectorAll("#matrix td.cell").forEach(td => { td.style.color = cellInk(+td.dataset.mix / 100); });
 $("matrix").innerHTML = `<thead><tr><th class="rowh">From \\ to</th>${R.types.map(t => `<th><span class="tchip" style="--tc:${TC(t.id)}"><span class="chip"></span>${esc(t.name)}</span></th>`).join("")}<th>Kept</th></tr></thead><tbody>` +
   tr.matrix.map((row, i) => {
     const tot = row.reduce((a, b) => a + b, 0);
     return `<tr><th class="rowh"><span class="tchip" style="--tc:${TC(i)}"><span class="chip"></span>${esc(R.types[i].name)}</span></th>` +
-      row.map((v, j) => { const a = v / mx; return `<td class="cell" style="background:color-mix(in oklab, var(--seq-hi) ${Math.round(a * 85)}%, var(--seq-lo));color:${a > .5 ? "#fff" : "var(--ink)"}" data-tip="${esc(R.types[i].name)} → ${esc(R.types[j].name)}<br>${v} hitters (${pct(v / tot)} of row)">${v}</td>`; }).join("") +
+      row.map((v, j) => { const mix = Math.round(v / mx * 85); return `<td class="cell" data-mix="${mix}" style="background:color-mix(in oklab, var(--seq-hi) ${mix}%, var(--seq-lo))" data-tip="${esc(R.types[i].name)} → ${esc(R.types[j].name)}<br>${v} hitters (${pct(v / tot)} of row)">${v}</td>`; }).join("") +
       `<td class="n">${pct(row[i] / tot)}</td></tr>`;
   }).join("") + "</tbody>";
+paintMatrix();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintMatrix);
+new MutationObserver(paintMatrix).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
 // prediction
 const tgts = [...new Set(R.prediction.map(p => p.target))];
@@ -443,6 +501,7 @@ const method = [
   `The change-versus-change table is correlational. Better contact can raise measured bat speed on competitive swings, so the arrow can point both ways.`,
 ];
 $("method-list").innerHTML = method.map(m => `<li><p>${m}</p></li>`).join("");
+tipify(document);
 $("k-table").innerHTML = `<thead><tr><th>Types (k)</th><th>Keep type</th><th>Year-to-year kappa</th><th>Bootstrap agreement</th><th>Silhouette</th><th>Mixture BIC vs 1</th></tr></thead><tbody>` +
   R.k_selection.map(s => `<tr${s.k === R.k ? ' style="background:var(--accent-soft)"' : ""}><td class="n">${s.k}${s.k === R.k ? " ✓" : ""}</td><td class="n">${pct(s.yoy_same_type)}</td><td class="n">${s.yoy_kappa.toFixed(3)}</td><td class="n">${s.bootstrap_ari.toFixed(2)}</td><td class="n">${s.silhouette.toFixed(3)}</td><td class="n">+${s.gmm_bic_vs_one_cluster.toFixed(0)}</td></tr>`).join("") + "</tbody>";
 </script>
